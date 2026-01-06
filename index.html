@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ML Engineers Management System - Muqrrab Hussain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        @media print { .no-print { display: none; } .print-only { display: block; } body { background: white; } }
+        input[type="checkbox"] { transform: scale(1.5); cursor: pointer; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20 font-sans">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <header class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mb-8 flex flex-col md:flex-row justify-between items-center no-print border-b-4 border-indigo-500">
+        <div>
+            <h1 class="text-3xl font-black tracking-tighter uppercase">AI ML Engineers Management System</h1>
+            <p class="text-indigo-400 font-bold tracking-widest mt-1 uppercase text-sm">By Muqrrab Hussain</p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-6 md:mt-0 justify-center">
+            <button onclick="exportToJSON()" class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-xl font-bold transition text-sm">📥 Export</button>
+            <button onclick="document.getElementById('importInput').click()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl font-bold transition text-sm">📤 Import</button>
+            <input type="file" id="importInput" class="hidden" accept=".json" onchange="importFromJSON(event)">
+            <button onclick="clearAllData()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-xl font-bold transition text-sm shadow-lg">⚠️ Clear All Data</button>
+        </div>
+    </header>
+
+    <nav class="flex bg-white p-2 rounded-2xl shadow-md mb-8 no-print gap-2 overflow-x-auto border">
+        <button onclick="switchTab('students')" id="btn-students" class="nav-btn flex-1 py-4 px-6 rounded-xl font-black transition">1. ENGINEERS</button>
+        <button onclick="switchTab('tasks')" id="btn-tasks" class="nav-btn flex-1 py-4 px-6 rounded-xl font-black transition">2. TASK CONFIG</button>
+        <button onclick="switchTab('daily')" id="btn-daily" class="nav-btn flex-1 py-4 px-6 rounded-xl font-black transition">3. DAILY CHECKLIST</button>
+        <button onclick="switchTab('tests')" id="btn-tests" class="nav-btn flex-1 py-4 px-6 rounded-xl font-black transition">4. TEST SCORES</button>
+        <button onclick="switchTab('rankings')" id="btn-rankings" class="nav-btn flex-1 py-4 px-6 rounded-xl font-black transition text-emerald-600">5. DASHBOARD %</button>
+    </nav>
+
+    <section id="tab-students" class="tab-content active">
+        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+            <h2 class="text-2xl font-black mb-6 text-slate-800">Add New Engineer</h2>
+            <div class="grid md:grid-cols-3 gap-6 mb-10">
+                <input type="text" id="stuName" placeholder="Full Name" class="bg-slate-50 border p-4 rounded-2xl focus:border-indigo-500 outline-none font-bold">
+                <input type="text" id="stuID" placeholder="Unique ID" class="bg-slate-50 border p-4 rounded-2xl focus:border-indigo-500 outline-none font-bold">
+                <button onclick="addStudent()" class="bg-indigo-600 text-white font-black py-4 rounded-2xl hover:bg-indigo-700 transition">REGISTER</button>
+            </div>
+            <table class="w-full text-left">
+                <tbody id="student-list" class="divide-y font-bold text-slate-700"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tab-tasks" class="tab-content">
+        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+            <h2 class="text-2xl font-black mb-4">Daily Task Management</h2>
+            <div class="flex flex-col md:flex-row gap-4 mb-8 bg-indigo-50 p-6 rounded-2xl">
+                <select id="taskDayPicker" class="p-4 rounded-xl font-bold bg-white border">
+                    <option value="Sun">Sunday</option><option value="Mon">Monday</option><option value="Tue">Tuesday</option>
+                    <option value="Wed">Wednesday</option><option value="Thu">Thursday</option><option value="Fri">Friday</option><option value="Sat">Saturday</option>
+                </select>
+                <input type="text" id="taskNameInput" placeholder="Task Name (e.g. Code Review)" class="flex-1 p-4 rounded-xl border outline-none font-bold">
+                <button onclick="addTask()" class="bg-indigo-600 text-white px-8 py-4 rounded-xl font-black transition">ADD TASK</button>
+            </div>
+            <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </section>
+
+    <section id="tab-daily" class="tab-content">
+        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black">Daily Completion Checklist</h2>
+                <select id="gridDayPicker" onchange="renderDailyGrid()" class="bg-indigo-600 p-3 rounded-xl font-black text-white outline-none">
+                    <option value="Sun">Sunday</option><option value="Mon">Monday</option><option value="Tue">Tuesday</option>
+                    <option value="Wed">Wednesday</option><option value="Thu">Thursday</option><option value="Fri">Friday</option><option value="Sat">Saturday</option>
+                </select>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead class="bg-slate-900 text-white text-xs uppercase tracking-widest"><tr id="daily-header"></tr></thead>
+                    <tbody id="daily-list" class="divide-y font-bold text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-tests" class="tab-content">
+        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+            <h2 class="text-2xl font-black mb-6 text-slate-800">Saturday Exam Results</h2>
+            <div class="mb-8 p-6 bg-slate-50 rounded-2xl flex items-center gap-4">
+                <label class="font-black text-slate-700">TEST TOTAL MARKS:</label>
+                <input type="number" id="globalTestTotal" value="100" onchange="updateGlobalTestTotal()" class="w-32 p-3 rounded-xl border-2 border-indigo-200 font-black text-center text-indigo-600">
+            </div>
+            <table class="w-full text-left">
+                <thead class="bg-slate-100 font-black"><tr><th class="p-4">Engineer Name</th><th class="p-4">Obtained Marks</th><th class="p-4 text-center text-slate-500 font-normal">Percentage</th></tr></thead>
+                <tbody id="test-list" class="divide-y font-bold"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="tab-rankings" class="tab-content">
+        <div class="bg-white p-10 rounded-[40px] shadow-2xl border">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-black text-slate-900 tracking-tighter">PERFORMANCE LEADERBOARD</h1>
+                <p class="text-indigo-500 font-bold uppercase tracking-widest mt-2">By Muqrrab Hussain</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead><tr class="bg-slate-900 text-white text-sm">
+                        <th class="p-5 text-center rounded-tl-3xl">RANK</th>
+                        <th class="p-5 text-left uppercase">Engineer</th>
+                        <th class="p-5 text-center">Attendance %</th>
+                        <th class="p-5 text-center">Tasks %</th>
+                        <th class="p-5 text-center">Test %</th>
+                        <th class="p-5 text-center rounded-tr-3xl">Final Average %</th>
+                    </tr></thead>
+                    <tbody id="rank-list" class="divide-y font-black text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const INITIAL_STATE = { 
+        students: [], 
+        tasks: {Sun:[], Mon:[], Tue:[], Wed:[], Thu:[], Fri:[], Sat:[]},
+        testTotal: 100 
+    };
+
+    let db = JSON.parse(localStorage.getItem('muqrrab_final_db')) || JSON.parse(JSON.stringify(INITIAL_STATE));
+
+    function save() { localStorage.setItem('muqrrab_final_db', JSON.stringify(db)); }
+
+    function clearAllData() {
+        if(confirm("⚠️ CRITICAL WARNING: This will permanently delete ALL engineers, ALL tasks, and ALL scores. This cannot be undone. Are you absolutely sure?")) {
+            db = JSON.parse(JSON.stringify(INITIAL_STATE));
+            save();
+            location.reload();
+        }
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+            b.classList.remove('bg-indigo-600', 'text-white', 'shadow-xl');
+            b.classList.add('bg-white', 'text-slate-400');
+        });
+        document.getElementById('btn-' + tabId).classList.add('bg-indigo-600', 'text-white', 'shadow-xl');
+        
+        if(tabId === 'students') renderStudents();
+        if(tabId === 'tasks') renderTaskConfig();
+        if(tabId === 'daily') renderDailyGrid();
+        if(tabId === 'tests') renderTestList();
+        if(tabId === 'rankings') renderRankings();
+    }
+
+    function addStudent() {
+        const name = document.getElementById('stuName').value.trim();
+        const id = document.getElementById('stuID').value.trim();
+        if(!name || !id) return;
+        db.students.push({ id, name, att: {}, completedTasks: {}, testObtained: 0 });
+        save();
+        document.getElementById('stuName').value = '';
+        renderStudents();
+    }
+
+    function renderStudents() {
+        document.getElementById('student-list').innerHTML = db.students.map((s, i) => `
+            <tr><td class="p-4 text-indigo-600 font-mono">${s.id}</td><td class="p-4 uppercase">${s.name}</td>
+            <td class="p-4 text-right"><button onclick="deleteStudent(${i})" class="text-red-400 font-black">REMOVE</button></td></tr>
+        `).join('');
+    }
+
+    function addTask() {
+        const day = document.getElementById('taskDayPicker').value;
+        const taskName = document.getElementById('taskNameInput').value.trim();
+        if(!taskName) return;
+        db.tasks[day].push({ id: 'task_' + Date.now(), name: taskName });
+        save();
+        document.getElementById('taskNameInput').value = '';
+        renderTaskConfig();
+    }
+
+    function removeTask(day, taskId) {
+        db.tasks[day] = db.tasks[day].filter(t => t.id !== taskId);
+        save();
+        renderTaskConfig();
+    }
+
+    function renderTaskConfig() {
+        const day = document.getElementById('taskDayPicker').value;
+        document.getElementById('tasks-container').innerHTML = db.tasks[day].map(t => `
+            <div class="bg-white border-2 p-4 rounded-2xl flex justify-between items-center shadow-sm">
+                <span class="font-bold text-slate-800">${t.name}</span>
+                <button onclick="removeTask('${day}', '${t.id}')" class="text-red-500 font-black">REMOVE</button>
+            </div>
+        `).join('');
+    }
+
+    function renderDailyGrid() {
+        const day = document.getElementById('gridDayPicker').value;
+        const tasks = db.tasks[day];
+        document.getElementById('daily-header').innerHTML = `<th class="p-4">ENGINEER</th><th class="p-4 text-center">SESSION</th>` + 
+            tasks.map(t => `<th class="p-4 text-center">${t.name}</th>`).join('');
+
+        document.getElementById('daily-list').innerHTML = db.students.map((s, si) => `
+            <tr class="hover:bg-indigo-50/50 transition border-b">
+                <td class="p-4 uppercase font-black text-slate-900">${s.name}</td>
+                <td class="p-4 text-center"><input type="checkbox" ${s.att[day] ? 'checked' : ''} onchange="updateAtt(${si}, '${day}', this.checked)"></td>
+                ${tasks.map(t => `<td class="p-4 text-center"><input type="checkbox" ${s.completedTasks[t.id] ? 'checked' : ''} onchange="updateTaskCompletion(${si}, '${t.id}', this.checked)"></td>`).join('')}
+            </tr>
+        `).join('');
+    }
+
+    function updateAtt(si, day, val) { db.students[si].att[day] = val; save(); }
+    function updateTaskCompletion(si, tid, val) { if(!db.students[si].completedTasks) db.students[si].completedTasks = {}; db.students[si].completedTasks[tid] = val; save(); }
+    function updateGlobalTestTotal() { db.testTotal = Number(document.getElementById('globalTestTotal').value); save(); renderTestList(); }
+    function updateStudentTestScore(si, val) { db.students[si].testObtained = Number(val); save(); renderTestList(); }
+    function deleteStudent(i) { if(confirm("Remove this engineer?")) { db.students.splice(i, 1); save(); renderStudents(); } }
+
+    function renderTestList() {
+        document.getElementById('globalTestTotal').value = db.testTotal;
+        document.getElementById('test-list').innerHTML = db.students.map((s, i) => `
+            <tr><td class="p-4 uppercase">${s.name}</td>
+                <td class="p-4"><input type="number" value="${s.testObtained}" onchange="updateStudentTestScore(${i}, this.value)" class="w-32 bg-indigo-50 p-3 rounded-xl font-black text-indigo-700 outline-none border-2 border-transparent focus:border-indigo-400"></td>
+                <td class="p-4 text-center font-black text-slate-400">${((s.testObtained / db.testTotal) * 100 || 0).toFixed(1)}%</td>
+            </tr>`).join('');
+    }
+
+    function renderRankings() {
+        const results = db.students.map(s => {
+            const daysAttended = Object.values(s.att || {}).filter(v => v).length;
+            const attPerc = (daysAttended / 7) * 100;
+            let totalTasks = 0, checkedTasks = 0;
+            Object.keys(db.tasks).forEach(day => db.tasks[day].forEach(task => { totalTasks++; if(s.completedTasks && s.completedTasks[task.id]) checkedTasks++; }));
+            const taskPerc = totalTasks > 0 ? (checkedTasks / totalTasks) * 100 : 0;
+            const testPerc = (s.testObtained / db.testTotal) * 100 || 0;
+            const avg = (attPerc + taskPerc + testPerc) / 3;
+            return { ...s, attPerc, taskPerc, testPerc, avg };
+        }).sort((a, b) => b.avg - a.avg);
+
+        let rank = 0, lastScore = -1;
+        document.getElementById('rank-list').innerHTML = results.map(s => {
+            if(s.avg !== lastScore) { rank++; lastScore = s.avg; }
+            const colorClass = s.avg >= 80 ? 'text-emerald-600' : s.avg >= 50 ? 'text-amber-500' : 'text-red-500';
+            return `<tr class="border-b hover:bg-slate-50 transition"><td class="p-5 text-center"><span class="bg-slate-800 text-white px-3 py-1 rounded-lg">${rank}</span></td>
+                <td class="p-5 uppercase font-black text-slate-800">${s.name}<br><span class="text-[10px] text-slate-400 font-normal">${s.id}</span></td>
+                <td class="p-5 text-center font-mono">${s.attPerc.toFixed(1)}%</td><td class="p-5 text-center font-mono">${s.taskPerc.toFixed(1)}%</td><td class="p-5 text-center font-mono text-indigo-600">${s.testPerc.toFixed(1)}%</td>
+                <td class="p-5 text-center text-2xl font-black ${colorClass}">${s.avg.toFixed(1)}%</td></tr>`;
+        }).join('');
+    }
+
+    function exportToJSON() {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `MUQRRAB_AI_ML_SYSTEM.json`;
+        a.click();
+    }
+
+    function importFromJSON(e) {
+        const reader = new FileReader();
+        reader.onload = (event) => { db = JSON.parse(event.target.result); save(); location.reload(); };
+        reader.readAsText(e.target.files[0]);
+    }
+
+    window.onload = () => switchTab('students');
+</script>
+</body>
+</html>
